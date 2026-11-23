@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="50%" stop-color="#e11d48" />
+      <stop offset="100%" stop-color="#881337" />
+    </linearGradient>
+    <radialGradient id="beaconGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <!-- Geospatial Radar Circles -->
+  <circle cx="256" cy="270" r="160" stroke="#334155" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+  <circle cx="256" cy="270" r="110" stroke="#475569" stroke-width="3" fill="none"/>
+  <circle cx="256" cy="270" r="60" stroke="#64748b" stroke-width="2" fill="none"/>
+  <!-- Blood Drop / Pin Shape -->
+  <path d="M256 90 C 256 90, 160 220, 160 286 C 160 339, 203 382, 256 382 C 309 382, 352 339, 352 286 C 352 220, 256 90, 256 90 Z" fill="url(#bloodGrad)" filter="drop-shadow(0px 8px 16px rgba(225, 29, 72, 0.5))"/>
+  <!-- Plus Cross (Medical) -->
+  <rect x="244" y="240" width="24" height="70" rx="12" fill="#ffffff"/>
+  <rect x="221" y="263" width="70" height="24" rx="12" fill="#ffffff"/>
+  <!-- Real-time Signal Rings at top -->
+  <path d="M 226 60 A 40 40 0 0 1 286 60" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 210 40 A 60 60 0 0 1 302 40" fill="none" stroke="#0ea5e9" stroke-width="5" stroke-linecap="round" stroke-opacity="0.7"/>
+</svg>

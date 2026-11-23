@@ -1,0 +1,81 @@
+services:
+  # ============================================================================
+  # PostgreSQL 16 with PostGIS 3.4
+  # ============================================================================
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: bloodchain-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bloodchain}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bloodchain_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-bloodchain_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-bloodchain} -d $${POSTGRES_DB:-bloodchain_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - bloodchain-net
+
+  # ============================================================================
+  # Backend API (FastAPI + Async SQLAlchemy + Socket.IO)
+  # ============================================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bloodchain-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-bloodchain}:${POSTGRES_PASSWORD:-bloodchain_secret}@db:5432/${POSTGRES_DB:-bloodchain_db}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      BACKEND_HOST: 0.0.0.0
+      BACKEND_PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    networks:
+      - bloodchain-net
+
+  # ============================================================================
+  # Frontend PWA (Next.js App Router + Leaflet + Socket.IO Client)
+  # ============================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: bloodchain-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL:-http://localhost:8000}
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - bloodchain-net
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  bloodchain-net:
+    driver: bridge
